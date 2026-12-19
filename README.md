@@ -148,3 +148,105 @@ O snapshot estabelece uma baseline operacional, permitindo restaurar a máquina 
 A senha padrão do usuário `kali` foi alterada com sucesso utilizando o comando `passwd`, reduzindo o risco associado à utilização de credenciais conhecidas publicamente.
 
 A nova credencial não foi incluída na documentação ou no repositório.
+
+### Preparação do Metasploitable 2
+
+O Metasploitable 2 foi disponibilizado no VirtualBox utilizando o disco virtual VMDK original, sem necessidade de reinstalação do sistema operacional.
+
+#### Configuração da máquina virtual
+
+| Recurso | Configuração |
+|---|---|
+| Sistema operacional | Linux / Ubuntu 32-bit |
+| Kernel | 2.6.24-16-server |
+| Arquitetura | i686 |
+| Processadores | 1 vCPU |
+| Memória RAM | 1024 MB |
+| Disco virtual | VMDK — 8 GB |
+| Firmware | BIOS |
+| Chipset | PIIX3 |
+| Rede | Host-only |
+| Adaptador | Intel PRO/1000 MT Desktop |
+| Modo promíscuo | Recusar |
+
+#### Validação operacional
+
+A máquina virtual foi inicializada com sucesso, mantendo as características originais do ambiente intencionalmente vulnerável.
+
+Os seguintes comandos foram utilizados para validação:
+
+- `uname -a`
+- `cat /etc/issue`
+- `free -m`
+- `df -h`
+- `ip addr`
+- `route -n`
+
+Resultados obtidos:
+
+- Memória reconhecida: 1010 MB.
+- Memória utilizada, descontando buffers e cache: 136 MB.
+- Partição raiz: 7,0 GB, com 22% de utilização.
+- Interface de rede: eth0.
+- Endereço IPv4: 192.168.56.102/24.
+- Ausência de rota padrão IPv4.
+
+As credenciais originais foram preservadas para a execução dos experimentos controlados.
+
+A integridade criptográfica da imagem de origem ainda não foi validada mediante comparação com um hash oficial de referência.
+
+
+### Validação da comunicação e do isolamento de rede
+
+Após a configuração das máquinas virtuais, foram realizados testes de conectividade utilizando o protocolo ICMP.
+
+| Origem | Destino | Perda de pacotes | RTT médio |
+|---|---|---|---|
+| Kali Linux | Metasploitable 2 | 0% | 40,256 ms |
+| Metasploitable 2 | Kali Linux | 0% | 35,965 ms |
+| Metasploitable 2 | Windows Host | 0% | 35,839 ms |
+
+Todos os testes apresentaram quatro pacotes transmitidos e quatro recebidos, confirmando a comunicação bidirecional entre as máquinas virtuais.
+
+A validação do isolamento IPv4 foi realizada utilizando o comando:
+
+```bash
+ip route get 1.1.1.1
+```
+
+Resultado:
+
+```text
+RTNETLINK answers: Network is unreachable
+```
+
+O resultado confirmou a ausência de uma rota IPv4 para o endereço externo consultado.
+
+A tabela de roteamento IPv6 também foi verificada, apresentando somente uma rota link-local, sem rota padrão.
+
+O ambiente atende aos critérios de conectividade interna e isolamento de roteamento externo estabelecidos para o laboratório, mantendo a comunicação com o hospedeiro por meio da rede Host-only.
+
+
+#### Snapshot e recuperação do ambiente
+
+Após a validação operacional e os testes de conectividade e isolamento, foi criado o snapshot `ENV-02-METASPLOITABLE-BASELINE`.
+
+O laboratório possui dois pontos de recuperação:
+
+| Snapshot | Finalidade |
+|---|---|
+| ENV-01-KALI-BASELINE | Baseline operacional do Kali Linux |
+| ENV-02-METASPLOITABLE-BASELINE | Baseline operacional do Metasploitable 2 |
+
+Os snapshots foram estabelecidos antes da execução dos experimentos de segurança, permitindo o retorno às condições iniciais do laboratório.
+
+#### Limitações e ressalvas
+
+- A integridade criptográfica do Metasploitable 2 não foi validada mediante comparação com um hash oficial de referência.
+- A assinatura GPG da imagem do Kali Linux não foi verificada.
+- A restauração dos snapshots ainda não foi testada.
+- O isolamento de rede foi validado por meio das configurações dos adaptadores, tabelas de roteamento e testes de conectividade. A comunicação com o hospedeiro permanece habilitada pela rede Host-only.
+
+#### Conclusão da preparação do ambiente
+
+As duas máquinas virtuais foram configuradas, inicializadas e validadas operacionalmente. A comunicação bidirecional foi confirmada sem perda de pacotes, atendendo aos requisitos operacionais estabelecidos para o início da configuração das ferramentas de segurança.
